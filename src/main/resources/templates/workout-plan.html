@@ -1,0 +1,681 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Your Workout Plan | BoilerFit</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #090909;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 22px 8%;
+      border-bottom: 1px solid #302b22;
+    }
+
+    header img {
+      width: 45px;
+      height: 45px;
+      object-fit: contain;
+    }
+
+    .brand {
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .gold {
+      color: #CEB888;
+    }
+
+    main {
+      width: 90%;
+      max-width: 900px;
+      margin: 45px auto 70px;
+    }
+
+    .step {
+      color: #CEB888;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .progress {
+      height: 6px;
+      background: #302d27;
+      border-radius: 10px;
+      margin: 17px 0 32px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 100%;
+      height: 100%;
+      background: #CEB888;
+    }
+
+    h1 {
+      font-size: 38px;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      color: #aaa;
+      line-height: 1.6;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 13px;
+      margin: 28px 0;
+    }
+
+    .summary-card {
+      background: #171717;
+      border: 1px solid #34312b;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .summary-label {
+      color: #999;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .summary-value {
+      color: #CEB888;
+      font-weight: bold;
+      font-size: 17px;
+    }
+
+    .info-box {
+      background: #211d15;
+      border: 1px solid #625237;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 24px 0;
+    }
+
+    .info-box strong {
+      color: #CEB888;
+    }
+
+    .info-box p {
+      color: #c9c2b4;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 0;
+    }
+
+    .message {
+      padding: 16px;
+      border-radius: 10px;
+      margin: 20px 0;
+      line-height: 1.5;
+    }
+
+    .success {
+      background: #173023;
+      border: 1px solid #366548;
+      color: #b4e6be;
+    }
+
+    .error {
+      background: #331b1b;
+      border: 1px solid #854646;
+      color: #ffb2b2;
+    }
+
+    .generate-btn {
+      width: 100%;
+      background: #CEB888;
+      color: #111;
+      border: none;
+      padding: 18px;
+      border-radius: 11px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 8px 0 25px;
+    }
+
+    .generate-btn:hover {
+      background: #e4cfa2;
+    }
+
+    .section-title {
+      font-size: 21px;
+      margin: 20px 0;
+    }
+
+    .session-list {
+      display: grid;
+      gap: 20px;
+    }
+
+    .session-card {
+      background: #171717;
+      border: 1px solid #34312b;
+      border-radius: 13px;
+      padding: 22px;
+      overflow: hidden;
+    }
+
+    .session-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .day-box {
+      min-width: 95px;
+      padding: 15px 10px;
+      text-align: center;
+      background: #292317;
+      border: 1px solid #625237;
+      border-radius: 10px;
+      color: #CEB888;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .session-details {
+      flex: 1;
+    }
+
+    .workout-name {
+      font-size: 19px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .workout-time {
+      color: #aaa;
+      font-size: 14px;
+    }
+
+    /* Exercise section */
+
+    .exercise-section {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid #34312b;
+    }
+
+    .exercise-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .exercise-title {
+      color: #CEB888;
+      font-size: 14px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    .exercise-count {
+      color: #999;
+      font-size: 12px;
+    }
+
+    .exercise-table-wrapper {
+      overflow-x: auto;
+    }
+
+    .exercise-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .exercise-table th {
+      padding: 13px 12px;
+      background: #24211b;
+      color: #CEB888;
+      font-size: 12px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .exercise-table td {
+      padding: 15px 12px;
+      border-bottom: 1px solid #302d27;
+      font-size: 14px;
+      color: #ddd;
+    }
+
+    .exercise-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .exercise-number {
+      color: #CEB888;
+      font-size: 12px;
+      margin-right: 8px;
+    }
+
+    .exercise-name {
+      font-weight: bold;
+      color: white;
+    }
+
+    .sets-value {
+      font-weight: bold;
+    }
+
+    .rest-value {
+      color: #aaa;
+    }
+
+    .no-exercises {
+      color: #999;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .empty {
+      padding: 35px 20px;
+      text-align: center;
+      color: #aaa;
+      border: 1px dashed #555;
+      border-radius: 12px;
+      line-height: 1.6;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 13px;
+      margin-top: 35px;
+    }
+
+    .back, .continue {
+      padding: 17px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .back {
+      width: 35%;
+      background: #222;
+      border: 1px solid #444;
+      color: white;
+    }
+
+    .continue {
+      flex: 1;
+      background: #CEB888;
+      color: #111;
+    }
+
+    .continue:hover {
+      background: #e4cfa2;
+    }
+
+    @media (max-width: 600px) {
+
+      h1 {
+        font-size: 30px;
+      }
+
+      .summary {
+        grid-template-columns: 1fr;
+      }
+
+      .session-card {
+        padding: 15px;
+      }
+
+      .session-header {
+        gap: 12px;
+      }
+
+      .day-box {
+        min-width: 75px;
+        font-size: 11px;
+      }
+
+      .workout-name {
+        font-size: 17px;
+      }
+
+      .exercise-table th,
+      .exercise-table td {
+        padding: 12px 8px;
+        font-size: 12px;
+      }
+
+      .buttons {
+        flex-direction: column;
+      }
+
+      .back,
+      .continue {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+
+  <img src="/images/boilerfit-icon.png"
+       alt="BoilerFit logo">
+
+  <div class="brand">
+    Boiler<span class="gold">Fit</span>
+  </div>
+
+</header>
+
+<main>
+
+  <div class="step">STEP 5 OF 5</div>
+
+  <div class="progress">
+    <div class="progress-fill"></div>
+  </div>
+
+  <h1>Your workout plan.</h1>
+
+  <p class="subtitle">
+    We've got your fitness preferences and availability.
+    Here's your personalized weekly workout schedule,
+    complete with exercises, sets, reps, and rest times.
+  </p>
+
+  <!-- Fitness summary -->
+
+  <div class="summary">
+
+    <div class="summary-card">
+
+      <div class="summary-label">
+        YOUR FITNESS GOAL
+      </div>
+
+      <div class="summary-value"
+           th:text="${fitnessGoal}">
+        MUSCLE
+      </div>
+
+    </div>
+
+    <div class="summary-card">
+
+      <div class="summary-label">
+        WORKOUTS PER WEEK
+      </div>
+
+      <div class="summary-value">
+
+        <span th:text="${workoutDays}">3</span>
+        days
+
+      </div>
+
+    </div>
+
+    <div class="summary-card">
+
+      <div class="summary-label">
+        WORKOUT DURATION
+      </div>
+
+      <div class="summary-value">
+
+        <span th:text="${workoutDuration}">60</span>
+        minutes
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Information -->
+
+  <div class="info-box">
+
+    <strong>✦ Your schedule, personalized</strong>
+
+    <p>
+      BoilerFit selects workout days and times using your
+      saved availability, then builds workouts based on
+      your fitness goal, experience, equipment, and
+      selected duration.
+    </p>
+
+  </div>
+
+  <!-- Success and error messages -->
+
+  <div class="message success"
+       th:if="${success}"
+       th:text="${success}"
+       role="status">
+  </div>
+
+  <div class="message error"
+       th:if="${error}"
+       th:text="${error}"
+       role="alert">
+  </div>
+
+  <!-- Generate workout plan -->
+
+  <form th:action="@{/workout-plan/generate}"
+        method="post">
+
+    <button type="submit"
+            class="generate-btn"
+            th:text="${#lists.isEmpty(sessions)}
+                    ? '✦ Generate My Workout Plan'
+                    : '↻ Regenerate My Workout Plan'">
+
+      Generate My Workout Plan
+
+    </button>
+
+  </form>
+
+  <h2 class="section-title">
+    Your Weekly Schedule
+  </h2>
+
+  <!-- No workouts yet -->
+
+  <div class="empty"
+       th:if="${#lists.isEmpty(sessions)}">
+
+    No workouts scheduled yet.
+    Click Generate My Workout Plan to get started!
+
+  </div>
+
+  <!-- Saved workouts -->
+
+  <div class="session-list"
+       th:unless="${#lists.isEmpty(sessions)}">
+
+    <div class="session-card"
+         th:each="workout : ${sessions}">
+
+      <!-- Workout header -->
+
+      <div class="session-header">
+
+        <div class="day-box"
+             th:text="${workout.dayOfWeek}">
+          MONDAY
+        </div>
+
+        <div class="session-details">
+
+          <div class="workout-name"
+               th:text="${workout.workoutName}">
+            Full Body A
+          </div>
+
+          <div class="workout-time">
+
+            <span th:text="${workout.startTime}">
+              07:00
+            </span>
+
+            –
+
+            <span th:text="${workout.endTime}">
+              08:00
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Exercises for this workout -->
+
+      <div class="exercise-section"
+           th:with="exercises=${exercisesBySession[workout.id]}">
+
+        <div class="exercise-heading">
+
+          <div class="exercise-title">
+            EXERCISES
+          </div>
+
+          <div class="exercise-count"
+               th:if="${exercises != null}"
+               th:text="${#lists.size(exercises)} + ' exercises'">
+            5 exercises
+          </div>
+
+        </div>
+
+        <!-- Exercise table -->
+
+        <div class="exercise-table-wrapper"
+             th:if="${exercises != null and not #lists.isEmpty(exercises)}">
+
+          <table class="exercise-table">
+
+            <thead>
+
+            <tr>
+              <th>Exercise</th>
+              <th>Sets</th>
+              <th>Reps</th>
+              <th>Rest</th>
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            <tr th:each="exercise : ${exercises}">
+
+              <td>
+
+                  <span class="exercise-number"
+                        th:text="${exercise.exerciseOrder} + '.'">
+                    1.
+                  </span>
+
+                <span class="exercise-name"
+                      th:text="${exercise.exerciseName}">
+                    Leg Press
+                  </span>
+
+              </td>
+
+              <td class="sets-value"
+                  th:text="${exercise.sets}">
+                3
+              </td>
+
+              <td th:text="${exercise.reps}">
+                8-12
+              </td>
+
+              <td class="rest-value">
+
+                  <span th:text="${exercise.restSeconds}">
+                    120
+                  </span>s
+
+              </td>
+
+            </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <!-- Fallback if no exercises are saved -->
+
+        <p class="no-exercises"
+           th:if="${exercises == null or #lists.isEmpty(exercises)}">
+
+          No exercises saved for this workout yet.
+          Regenerate your plan to create them.
+
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Navigation -->
+
+  <div class="buttons">
+
+    <a href="/workout-availability"
+       class="back">
+      Back
+    </a>
+
+    <a th:if="${not #lists.isEmpty(sessions)}"
+       href="/dashboard"
+       class="continue">
+      Continue to Dashboard →
+    </a>
+
+  </div>
+
+</main>
+
+</body>
+</html>

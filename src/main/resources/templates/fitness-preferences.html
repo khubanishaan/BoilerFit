@@ -1,0 +1,502 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fitness Preferences | BoilerFit</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #090909;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      padding: 22px 8%;
+      border-bottom: 1px solid #302b22;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header img {
+      width: 45px;
+      height: 45px;
+      object-fit: contain;
+    }
+
+    .brand {
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .gold { color: #CEB888; }
+
+    main {
+      max-width: 680px;
+      width: 90%;
+      margin: 45px auto 70px;
+    }
+
+    .step {
+      color: #CEB888;
+      font-size: 12px;
+      letter-spacing: 2px;
+      font-weight: bold;
+    }
+
+    .progress {
+      margin: 17px 0 32px;
+      background: #302d27;
+      height: 6px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 60%;
+      height: 100%;
+      background: #CEB888;
+    }
+
+    h1 {
+      font-size: 38px;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: #aaa;
+      line-height: 1.6;
+    }
+
+    .goal-box, .recommendation {
+      background: #211d15;
+      border: 1px solid #625237;
+      border-radius: 13px;
+      padding: 20px;
+      margin: 24px 0;
+    }
+
+    .goal-box strong, .recommendation strong {
+      color: #CEB888;
+    }
+
+    .goal-box p, .recommendation p {
+      color: #c9c2b4;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 0;
+    }
+
+    .section {
+      margin: 30px 0;
+    }
+
+    .section-title {
+      font-size: 19px;
+      margin-bottom: 18px;
+      color: #fff;
+    }
+
+    .field {
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 15px;
+      background: #191919;
+      border: 1px solid #444;
+      color: white;
+      border-radius: 9px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: 2px solid #CEB888;
+      border-color: #CEB888;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #999;
+      margin-top: 9px;
+      line-height: 1.5;
+    }
+
+    .prefill-tag {
+      display: inline-block;
+      color: #CEB888;
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 13px;
+      margin-top: 35px;
+    }
+
+    .back, button {
+      padding: 17px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: bold;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    .back {
+      width: 35%;
+      background: #222;
+      border: 1px solid #444;
+      color: white;
+    }
+
+    button {
+      flex: 1;
+      background: #CEB888;
+      color: #111;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover { background: #e4cfa2; }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 30px; }
+      main { margin-top: 30px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <img src="/images/boilerfit-icon.png" alt="BoilerFit logo">
+  <div class="brand">Boiler<span class="gold">Fit</span></div>
+</header>
+
+
+<main id="preferencesPage"
+      th:attr="data-goal=${fitnessGoal},
+               data-saved-experience=${savedExperience},
+               data-saved-days=${savedDays},
+               data-saved-duration=${savedDuration}">
+
+  <div class="step">STEP 3 OF 5</div>
+
+  <div class="progress">
+    <div class="progress-fill"></div>
+  </div>
+
+  <h1>Let's make it yours.</h1>
+
+  <p class="subtitle">
+    We've prepared some starting recommendations based on
+    your fitness goal. Tell us a little more about yourself
+    to make your plan realistic.
+  </p>
+
+  <div class="goal-box">
+    <strong>
+      🎯 Your goal:
+      <span th:text="${goalLabel}">Build Muscle</span>
+    </strong>
+
+    <p>
+      Your goal is already saved.
+      We'll use it to personalize your training.
+    </p>
+  </div>
+
+  <form th:action="@{/fitness-preferences}" method="post">
+
+    <section class="section">
+      <h2 class="section-title">01 — Training Experience</h2>
+
+      <div class="field">
+        <label for="experience">
+          How experienced are you with exercise?
+        </label>
+
+        <select id="experience" name="experience" required>
+          <option value="" selected disabled>
+            Select your experience
+          </option>
+          <option value="BEGINNER">
+            Beginner — New or returning after a long break
+          </option>
+          <option value="INTERMEDIATE">
+            Intermediate — Train consistently
+          </option>
+          <option value="ADVANCED">
+            Advanced — Several years of consistent training
+          </option>
+        </select>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">02 — Your Workout Routine</h2>
+
+      <div class="field">
+        <label for="days">Workout days per week</label>
+        <span class="prefill-tag">✦ BOILERFIT SUGGESTION</span>
+
+        <select id="days" name="days" required>
+          <option value="2">2 days</option>
+          <option value="3" selected>3 days</option>
+          <option value="4">4 days</option>
+          <option value="5">5 days</option>
+          <option value="6">6 days</option>
+        </select>
+
+        <div class="hint">
+          This is a starting suggestion. You can change it
+          to match your actual availability.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="duration">Workout duration</label>
+        <span class="prefill-tag">✦ BOILERFIT SUGGESTION</span>
+
+        <select id="duration" name="duration" required>
+          <option value="30">30 minutes</option>
+          <option value="45" selected>45 minutes</option>
+          <option value="60">60 minutes</option>
+          <option value="90">90 minutes</option>
+        </select>
+      </div>
+
+      <div class="recommendation">
+        <strong>✦ BoilerFit Recommendation</strong>
+        <p id="recommendationText" aria-live="polite">
+          Select your training experience to see your
+          personalized starting recommendation.
+        </p>
+      </div>
+
+      <div class="field">
+        <label for="preferredTime">
+          When do you prefer working out?
+        </label>
+
+        <select id="preferredTime"
+                name="preferredTime" required>
+          <option value="FLEXIBLE" th:selected="${savedPreferredTime == 'FLEXIBLE'}">Flexible</option>
+          <option value="MORNING" th:selected="${savedPreferredTime == 'MORNING'}">Morning</option>
+          <option value="AFTERNOON" th:selected="${savedPreferredTime == 'AFTERNOON'}">Afternoon</option>
+          <option value="EVENING" th:selected="${savedPreferredTime == 'EVENING'}">Evening</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="gymAccess">Where will you train?</label>
+
+        <select id="gymAccess" name="gymAccess" required>
+          <option value="COREC" th:selected="${savedGymAccess == 'COREC'}">Purdue CoRec</option>
+          <option value="OTHER_GYM" th:selected="${savedGymAccess == 'OTHER_GYM'}">Another gym</option>
+          <option value="HOME" th:selected="${savedGymAccess == 'HOME'}">Home / Dorm</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="equipment">
+          What equipment can you use?
+        </label>
+
+        <select id="equipment" name="equipment" required>
+          <option value="FULL_GYM" th:selected="${savedEquipment == 'FULL_GYM'}">Full gym equipment</option>
+          <option value="DUMBBELLS" th:selected="${savedEquipment == 'DUMBBELLS'}">Dumbbells / Resistance bands</option>
+          <option value="BODYWEIGHT" th:selected="${savedEquipment == 'BODYWEIGHT'}">Bodyweight only</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">03 — Nutrition Preferences</h2>
+
+      <p class="subtitle">
+        These preferences will also help our future
+        AI Dining Advisor recommend Purdue dining meals.
+      </p>
+
+      <div class="field">
+        <label for="diet">Dietary preference</label>
+
+        <select id="diet" name="diet" required>
+          <option value="" disabled th:selected="${savedDiet == null or savedDiet == ''}">
+            Choose your dietary preference
+          </option>
+          <option value="NONE" th:selected="${savedDiet == 'NONE'}">No restrictions</option>
+          <option value="VEGETARIAN" th:selected="${savedDiet == 'VEGETARIAN'}">Vegetarian</option>
+          <option value="VEGAN" th:selected="${savedDiet == 'VEGAN'}">Vegan</option>
+          <option value="HALAL" th:selected="${savedDiet == 'HALAL'}">Halal</option>
+          <option value="OTHER" th:selected="${savedDiet == 'OTHER'}">Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="dietDetails">
+          Other dietary requirements (optional)
+        </label>
+        <input id="dietDetails" name="dietDetails" th:value="${savedDietDetails}"
+               maxlength="250"
+               placeholder="e.g. No beef, no pork, lactose-free">
+      </div>
+
+      <div class="field">
+        <label for="allergies">
+          Food allergies (optional)
+        </label>
+        <input id="allergies" name="allergies" th:value="${savedAllergies}"
+               maxlength="250"
+               placeholder="e.g. Peanuts, shellfish">
+        <div class="hint">
+          Menu information may be incomplete.
+          Always confirm allergens with dining staff.
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">04 — Additional Information</h2>
+
+      <div class="field">
+        <label for="limitations">
+          Exercises to avoid or physical limitations (optional)
+        </label>
+        <textarea id="limitations" name="limitations" th:text="${savedLimitations}"
+                  rows="3" maxlength="500"
+                  placeholder="Anything your workout plan should avoid?"></textarea>
+      </div>
+    </section>
+
+    <div class="buttons">
+      <a href="/fitness-goals" class="back">Back</a>
+
+      <button type="submit">
+        Save &amp; Continue &rarr;
+      </button>
+    </div>
+  </form>
+</main>
+
+<script>
+  const page = document.getElementById("preferencesPage");
+  const goal = page.dataset.goal;
+
+  const experience = document.getElementById("experience");
+  const days = document.getElementById("days");
+  const duration = document.getElementById("duration");
+  const recommendation =
+          document.getElementById("recommendationText");
+
+  let daysManuallyChanged = false;
+  let durationManuallyChanged = false;
+
+  // Restore saved workout settings from H2.
+  const savedExperience = page.dataset.savedExperience;
+  const savedDays = page.dataset.savedDays;
+  const savedDuration = page.dataset.savedDuration;
+
+  if (savedExperience) {
+    experience.value = savedExperience;
+  }
+
+  if (savedDays) {
+    days.value = savedDays;
+    daysManuallyChanged = true;
+  }
+
+  if (savedDuration) {
+    duration.value = savedDuration;
+    durationManuallyChanged = true;
+  }
+
+  const goalNames = {
+    MUSCLE: "muscle-building",
+    FAT_LOSS: "fat-loss",
+    STRENGTH: "strength",
+    ENDURANCE: "endurance",
+    GENERAL: "general fitness"
+  };
+
+  function suggestedDays(goal, level) {
+    if (level === "BEGINNER") return 3;
+
+    if (level === "INTERMEDIATE") {
+      return ["MUSCLE", "STRENGTH"].includes(goal) ? 4 : 3;
+    }
+
+    return 4;
+  }
+
+  function suggestedDuration(level) {
+    return level === "BEGINNER" ? 45 : 60;
+  }
+
+  function updateRecommendation() {
+    const level = experience.value;
+    if (!level) return;
+
+    const recommendedDays = suggestedDays(goal, level);
+    const recommendedDuration = suggestedDuration(level);
+
+    // Only preload suggestions if the student has not
+    // personally changed the fields.
+    if (!daysManuallyChanged) {
+      days.value = String(recommendedDays);
+    }
+
+    if (!durationManuallyChanged) {
+      duration.value = String(recommendedDuration);
+    }
+
+    const goalName = goalNames[goal] || "fitness";
+
+    recommendation.textContent =
+            "For your " + goalName + " goal and " +
+            level.toLowerCase() + " experience, BoilerFit suggests " +
+            recommendedDays + " workouts per week, around " +
+            recommendedDuration + " minutes each. " +
+            "Your current selection is " + days.value +
+            " days at " + duration.value +
+            " minutes. We'll adapt your plan to your choices.";
+  }
+
+  days.addEventListener("change", function() {
+    daysManuallyChanged = true;
+    updateRecommendation();
+  });
+
+  duration.addEventListener("change", function() {
+    durationManuallyChanged = true;
+    updateRecommendation();
+  });
+
+
+  experience.addEventListener("change", updateRecommendation);
+
+  // Display the saved values (or suggestions for a new user) on page load.
+  updateRecommendation();
+
+</script>
+
+</body>
+</html>
+

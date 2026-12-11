@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+  <link rel="icon" type="image/png" href="/images/boilerfit-icon.png">
+  <link rel="stylesheet" href="/css/auth.css">
+  <title>Create Account | BoilerFit</title>
+</head>
+<body class="auth-page">
+<div class="auth-shell">
+  <aside class="brand-side">
+    <a class="brand" href="/" aria-label="BoilerFit home"><img src="/images/boilerfit-icon.png" alt=""><span>Boiler<span class="gold">Fit</span></span></a>
+    <div class="brand-main">
+      <p class="eyebrow"><i></i> BUILT FOR PURDUE STUDENT LIFE</p>
+      <h1>More progress.<br><span>Less planning.</span></h1>
+      <p>Between lectures, exams, and late nights, your fitness deserves a plan that works with your week.</p>
+      <div class="preview-strip" aria-label="Example weekly schedule">
+        <div class="preview-head"><span>YOUR DAY, SORTED</span><strong>MONDAY ↗</strong></div>
+        <div class="preview-row"><span class="line"></span><div><b>CS 180</b><small>Class · Lecture</small></div><time>9:30 AM</time></div>
+        <div class="preview-row"><span class="line workout"></span><div><b>Upper Body Workout</b><small>CoRec · 45 minutes</small></div><time>11:00 AM</time></div>
+        <div class="preview-row"><span class="line"></span><div><b>Lunch Break</b><small>Time for a balanced meal</small></div><time>12:15 PM</time></div>
+      </div>
+    </div>
+    <div class="brand-bottom">BoilerFit — Fitness that fits your Purdue life. · Independent student project</div>
+  </aside>
+  <main class="form-side">
+    <div class="auth-card">
+      <a class="top-back" href="/">← Back to home</a>
+      <img class="form-symbol" src="/images/boilerfit-icon.png" alt="BoilerFit barbell P logo">
+      <p class="form-kicker">START YOUR JOURNEY</p>
+      <h2>Create your account.</h2>
+      <p class="subtitle">Ready to make your schedule work for you? Just a username and password to get started.</p>
+      <div class="message error" th:if="${error}" th:text="${error}" role="alert">Please check your details.</div>
+      <form class="auth-form" method="post" th:action="@{/signup}">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" placeholder="Choose a username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="20" pattern="[a-zA-Z0-9._-]{3,20}" required>
+        <p class="hint">3–20 characters · letters, numbers, . _ or -</p>
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input id="password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" minlength="8" maxlength="72" required>
+          <button class="password-toggle" type="button" aria-label="Show password" aria-controls="password" data-password-toggle>Show</button>
+        </div>
+        <p class="hint">Use at least 8 characters.</p>
+        <button class="submit-btn" type="submit">Create Account ↗</button>
+      </form>
+      <p class="switch">Already have an account? <a href="/login">Log in →</a></p>
+      <div class="helper-foot">V1 local prototype · No email required</div>
+    </div>
+  </main>
+</div>
+<script>
+  document.querySelectorAll('[data-password-toggle]').forEach(button => {
+    button.addEventListener('click', () => {
+      const input = document.getElementById(button.getAttribute('aria-controls'));
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      button.textContent = showing ? 'Show' : 'Hide';
+      button.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    });
+  });
+</script>
+</body>
+</html>

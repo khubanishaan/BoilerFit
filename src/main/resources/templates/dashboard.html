@@ -1,0 +1,811 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#080808">
+
+  <link rel="icon"
+        type="image/png"
+        href="/images/boilerfit-icon.png">
+
+  <link rel="stylesheet" href="/css/auth.css">
+
+  <title>My Dashboard | BoilerFit</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body.dash {
+      margin: 0;
+      min-height: 100vh;
+      background: #090909;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+    }
+
+    .dash-header {
+      border-bottom: 1px solid #302b22;
+      background: #101010;
+      padding: 20px 7%;
+    }
+
+    .dash-nav {
+      max-width: 1200px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .dash-nav .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: white;
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    .brand img {
+      width: 43px;
+      height: 43px;
+      object-fit: contain;
+    }
+
+    .gold {
+      color: #CEB888;
+    }
+
+    .logout {
+      background: transparent;
+      border: 1px solid #504735;
+      border-radius: 9px;
+      padding: 11px 18px;
+      color: #CEB888;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .logout:hover {
+      background: #252016;
+    }
+
+    .dash-main {
+      width: 90%;
+      max-width: 1100px;
+      margin: 45px auto 80px;
+    }
+
+    .dash-kicker {
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #CEB888;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 40px;
+      margin: 0 0 12px;
+    }
+
+    .dash-copy {
+      color: #aaa;
+      line-height: 1.6;
+      max-width: 650px;
+      margin-bottom: 32px;
+    }
+
+    /* Summary cards */
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: #171717;
+      border: 1px solid #34312b;
+      border-radius: 14px;
+      padding: 23px;
+    }
+
+    .stat-label {
+      color: #aaa;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 13px;
+    }
+
+    .stat-value {
+      color: #CEB888;
+      font-size: 25px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .stat-detail {
+      color: #888;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    /* Today's workout */
+
+    .today-card {
+      background: #191919;
+      border: 1px solid #51432c;
+      border-radius: 16px;
+      padding: 27px;
+      margin-bottom: 32px;
+    }
+
+    .card-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      margin: 0;
+    }
+
+    .tag {
+      background: #302717;
+      color: #CEB888;
+      border: 1px solid #625237;
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: bold;
+      border-radius: 20px;
+    }
+
+    .today-workout-name {
+      font-size: 27px;
+      font-weight: bold;
+      color: #CEB888;
+      margin-bottom: 10px;
+    }
+
+    .today-time {
+      color: #bbb;
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+
+    .empty-message {
+      color: #bbb;
+      line-height: 1.7;
+      margin: 10px 0 22px;
+    }
+
+    /* Navigation buttons */
+
+    .primary-btn {
+      display: inline-block;
+      background: #CEB888;
+      color: #111;
+      padding: 14px 22px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+
+    .primary-btn:hover {
+      background: #e5cfa0;
+    }
+
+    .secondary-btn {
+      display: inline-block;
+      background: #252525;
+      color: white;
+      border: 1px solid #4b463c;
+      padding: 13px 20px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .secondary-btn:hover {
+      background: #333;
+    }
+
+    /* Dashboard feature cards */
+
+    .feature-heading {
+      margin: 35px 0 18px;
+      font-size: 22px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 17px;
+    }
+
+    .feature-card {
+      background: #171717;
+      border: 1px solid #34312b;
+      border-radius: 14px;
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .feature-number {
+      color: #CEB888;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 16px;
+    }
+
+    .feature-card h3 {
+      font-size: 19px;
+      margin: 0 0 12px;
+    }
+
+    .feature-card p {
+      color: #aaa;
+      line-height: 1.6;
+      font-size: 14px;
+      flex: 1;
+      margin: 0 0 22px;
+    }
+
+    .coming-soon {
+      display: inline-block;
+      color: #aaa;
+      font-size: 11px;
+      font-weight: bold;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 10px 13px;
+      letter-spacing: 1px;
+    }
+
+    /* Weekly schedule preview */
+
+    .schedule-section {
+      margin-top: 36px;
+    }
+
+    .schedule-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .schedule-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      background: #171717;
+      border: 1px solid #34312b;
+      border-radius: 11px;
+      padding: 18px;
+    }
+
+    .schedule-day {
+      color: #CEB888;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .schedule-name {
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .schedule-time {
+      color: #aaa;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .schedule-empty {
+      color: #aaa;
+      border: 1px dashed #555;
+      padding: 22px;
+      border-radius: 12px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 700px) {
+
+      h1 {
+        font-size: 30px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .dash-main {
+        margin-top: 30px;
+      }
+
+      .today-card {
+        padding: 20px;
+      }
+
+      .schedule-item {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+
+</head>
+
+<body class="dash">
+
+<!-- HEADER -->
+
+<header class="dash-header">
+
+  <div class="dash-nav">
+
+    <a class="brand" href="/dashboard">
+
+      <img src="/images/boilerfit-icon.png"
+           alt="BoilerFit logo">
+
+      <span>
+                Boiler<span class="gold">Fit</span>
+            </span>
+
+    </a>
+
+    <form method="post" th:action="@{/logout}">
+
+      <button class="logout" type="submit">
+        Log Out ↗
+      </button>
+
+    </form>
+
+  </div>
+
+</header>
+
+
+<main class="dash-main">
+
+  <!-- WELCOME -->
+
+  <p class="dash-kicker">
+    YOUR BOILERFIT SPACE
+  </p>
+
+  <h1>
+    Welcome back,
+    <span class="gold"
+          th:text="${username}">
+            student
+        </span>.
+  </h1>
+
+  <p class="dash-copy">
+    Your fitness journey starts here.
+    Manage your workouts, review your weekly
+    schedule, and stay consistent while
+    balancing life at Purdue.
+  </p>
+
+
+  <!-- FITNESS SUMMARY -->
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+
+      <div class="stat-label">
+        Fitness Goal
+      </div>
+
+      <div class="stat-value"
+           th:text="${fitnessGoal != null}
+                    ? ${fitnessGoal}
+                    : 'Not set'">
+        Not set
+      </div>
+
+      <div class="stat-detail">
+        Your current training focus
+      </div>
+
+    </div>
+
+    <div class="stat-card">
+
+      <div class="stat-label">
+        Weekly Workouts
+      </div>
+
+      <div class="stat-value"
+           th:text="${workoutDays != null}
+                    ? ${workoutDays}
+                    : '—'">
+        —
+      </div>
+
+      <div class="stat-detail">
+        Planned training days
+      </div>
+
+    </div>
+
+    <div class="stat-card">
+
+      <div class="stat-label">
+        Workout Duration
+      </div>
+
+      <div class="stat-value">
+
+                <span th:text="${workoutDuration != null}
+                    ? ${workoutDuration}
+                    : '—'">
+                    —
+                </span>
+
+        <span th:if="${workoutDuration != null}"
+              style="font-size: 15px;">
+                    min
+                </span>
+
+      </div>
+
+      <div class="stat-detail">
+        Time available per session
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- TODAY'S WORKOUT -->
+
+  <section class="today-card">
+
+    <div class="card-heading">
+
+      <h2 class="section-title">
+        Today's Workout
+      </h2>
+
+      <span class="tag">
+                YOUR SCHEDULE
+            </span>
+
+    </div>
+
+    <!-- A workout is scheduled today -->
+
+    <div th:if="${todayWorkout != null}">
+
+      <div class="today-workout-name"
+           th:text="${todayWorkout.workoutName}">
+        Full Body A
+      </div>
+
+      <div class="today-time">
+
+                <span th:text="${todayWorkout.startTime}">
+                    07:00
+                </span>
+
+        –
+
+        <span th:text="${todayWorkout.endTime}">
+                    08:00
+                </span>
+
+      </div>
+
+      <a href="/workout-plan"
+         class="primary-btn">
+        View Today's Workout →
+      </a>
+
+    </div>
+
+    <!-- No workout scheduled today -->
+
+    <div th:unless="${todayWorkout != null}">
+
+      <p class="empty-message">
+        No workout scheduled for today,
+        or your schedule has not been loaded yet.
+        You can still review your weekly
+        workout plan.
+      </p>
+
+      <a href="/workout-plan"
+         class="primary-btn">
+        View Weekly Plan →
+      </a>
+
+    </div>
+
+  </section>
+
+
+  <!-- FEATURE CARDS -->
+
+  <h2 class="feature-heading">
+    Your Fitness Tools
+  </h2>
+
+  <div class="feature-grid">
+
+    <!-- WORKOUT PLAN -->
+
+    <section class="feature-card">
+
+      <div class="feature-number">
+        01 / TRAINING
+      </div>
+
+      <h3>
+        My Workout Plan
+      </h3>
+
+      <p>
+        Review your weekly workouts, exercises,
+        sets, repetitions, rest times,
+        and cardio recommendations.
+      </p>
+
+      <a href="/workout-plan"
+         class="secondary-btn">
+        View My Plan →
+      </a>
+
+    </section>
+
+
+    <!-- AVAILABILITY -->
+
+    <section class="feature-card">
+
+      <div class="feature-number">
+        02 / SCHEDULING
+      </div>
+
+      <h3>
+        Workout Availability
+      </h3>
+
+      <p>
+        Update the days and times you're
+        available to train around your
+        Purdue classes and commitments.
+      </p>
+
+      <a href="/workout-availability"
+         class="secondary-btn">
+        Manage Availability →
+      </a>
+
+    </section>
+
+
+    <!-- FITNESS GOALS -->
+
+    <section class="feature-card">
+
+      <div class="feature-number">
+        03 / GOALS
+      </div>
+
+      <h3>
+        My Fitness Goals
+      </h3>
+
+      <p>
+        Review your training goal and
+        adjust your fitness preferences
+        as your priorities change.
+      </p>
+
+      <a href="/fitness-preferences"
+         class="secondary-btn">
+        Fitness Preferences →
+      </a>
+
+    </section>
+
+
+
+    <!-- WORKOUT TRACKING -->
+
+    <section class="feature-card">
+
+      <div class="feature-number">
+        04 / PROGRESS
+      </div>
+
+      <h3>
+        Workout Tracking
+      </h3>
+
+      <p>
+        Start your workouts, log actual weights
+        and repetitions, save your progress,
+        and view your workout history.
+      </p>
+
+      <a href="/workout-tracking"
+         class="secondary-btn">
+        Track My Workouts →
+      </a>
+
+    </section>
+
+
+
+    <!-- Replace only the old Purdue Dining / Nutrition card in dashboard.html with this. -->
+    <section class="feature-card">
+      <div class="feature-number">05 / NUTRITION</div>
+      <h3>AI Weekly Meal Planner</h3>
+      <p>Explore 7 days of Purdue Dining recommendations based on your fitness goal. Choose dining courts for the whole week or for individual meals.</p>
+      <a href="/meal-plan" class="secondary-btn">View My Weekly Meals →</a>
+    </section>
+
+
+    <!-- DAILY CHECK-IN -->
+
+    <section class="feature-card">
+
+      <div class="feature-number">
+        06 / CONSISTENCY
+      </div>
+
+      <h3>
+        Daily Check-In
+      </h3>
+
+      <p>
+        Record your energy, muscle soreness,
+        mood, and optional body weight.
+        Review your daily wellness history
+        and stay consistent.
+      </p>
+
+      <a href="/daily-check-in"
+         class="secondary-btn">
+        Check In Today →
+      </a>
+
+    </section>
+
+  </div>
+
+
+  <!-- PROGRESS DASHBOARD -->
+
+  <section class="today-card">
+
+    <div class="card-heading">
+
+      <h2 class="section-title">
+        My Fitness Progress
+      </h2>
+
+      <span class="tag">
+            TRAINING ANALYTICS
+        </span>
+
+    </div>
+
+    <p class="dash-copy">
+      See how many workouts you've completed,
+      review your weekly consistency,
+      and track your heaviest recorded weights
+      and total training volume.
+    </p>
+
+    <a href="/progress" class="primary-btn">
+      View My Progress →
+    </a>
+
+  </section>
+
+  <!-- WEEKLY SCHEDULE -->
+
+  <section class="schedule-section">
+
+    <h2 class="section-title">
+      Your Weekly Schedule
+    </h2>
+
+    <!-- Schedule loaded -->
+
+    <div class="schedule-list"
+         th:if="${sessions != null and !#lists.isEmpty(sessions)}">
+
+      <div class="schedule-item"
+           th:each="workout : ${sessions}">
+
+        <div>
+
+          <div class="schedule-day"
+               th:text="${workout.dayOfWeek}">
+            MONDAY
+          </div>
+
+          <div class="schedule-name"
+               th:text="${workout.workoutName}">
+            Full Body A
+          </div>
+
+        </div>
+
+        <div class="schedule-time">
+
+                    <span th:text="${workout.startTime}">
+                        07:00
+                    </span>
+
+          –
+
+          <span th:text="${workout.endTime}">
+                        08:00
+                    </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- No data available -->
+
+    <div class="schedule-empty"
+         th:unless="${sessions != null and !#lists.isEmpty(sessions)}">
+
+      Your weekly workout schedule isn't available
+      on the dashboard yet.
+
+      <a href="/workout-plan"
+         style="color: #CEB888;">
+        Open your workout plan
+      </a>
+      to review or generate it.
+
+    </div>
+
+  </section>
+
+</main>
+
+</body>
+</html>

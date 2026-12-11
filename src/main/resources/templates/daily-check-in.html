@@ -1,0 +1,723 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+
+  <link rel="icon" type="image/png"
+        href="/images/boilerfit-icon.png">
+
+  <title>Daily Check-In | BoilerFit</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #090909;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #111;
+      border-bottom: 1px solid #393024;
+    }
+
+    nav {
+      max-width: 1050px;
+      margin: auto;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      color: #CEB888;
+      font-size: 23px;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .back {
+      color: #ddd;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    main {
+      max-width: 920px;
+      margin: 42px auto 80px;
+      padding: 0 20px;
+    }
+
+    .kicker {
+      color: #CEB888;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    h1 {
+      font-size: 38px;
+      margin: 12px 0;
+    }
+
+    h2 {
+      font-size: 22px;
+      margin: 0 0 15px;
+    }
+
+    .muted {
+      color: #aaa;
+      line-height: 1.6;
+    }
+
+    .gold {
+      color: #CEB888;
+    }
+
+    .card {
+      margin-top: 26px;
+      padding: 28px;
+      background: #191919;
+      border: 1px solid #443a2a;
+      border-radius: 16px;
+    }
+
+    .field {
+      margin-top: 27px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .hint {
+      color: #aaa;
+      font-size: 13px;
+      margin-bottom: 13px;
+      line-height: 1.6;
+    }
+
+    /* Radio ratings */
+
+    .rating-options {
+      display: flex;
+      gap: 10px;
+    }
+
+    .rating-option {
+      flex: 1;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .rating-option input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    .rating-option span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      background: #272727;
+      color: white;
+      border: 1px solid #555;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      transition: 0.15s;
+    }
+
+    .rating-option input:checked + span {
+      background: #CEB888;
+      border-color: #CEB888;
+      color: #111;
+    }
+
+    .rating-option input:focus-visible + span {
+      outline: 3px solid white;
+      outline-offset: 2px;
+    }
+
+    .rating-labels {
+      margin-top: 9px;
+      display: flex;
+      justify-content: space-between;
+      color: #888;
+      font-size: 12px;
+    }
+
+    /* Other inputs */
+
+    select,
+    input[type="number"],
+    textarea {
+      width: 100%;
+      background: #252525;
+      color: white;
+      border: 1px solid #555;
+      border-radius: 9px;
+      padding: 13px;
+      font: inherit;
+    }
+
+    select:focus,
+    input[type="number"]:focus,
+    textarea:focus {
+      outline: 2px solid #CEB888;
+      border-color: #CEB888;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .button {
+      background: #CEB888;
+      color: #111;
+      border: 0;
+      border-radius: 9px;
+      padding: 14px 22px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .button:hover {
+      background: #e8d2a0;
+    }
+
+    .button-secondary {
+      background: #303030;
+      border: 1px solid #555;
+      color: #fff;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .message {
+      margin-top: 20px;
+      padding: 15px;
+      background: #292215;
+      color: #ead5a5;
+      border: 1px solid #6a5536;
+      border-radius: 10px;
+    }
+
+    .error {
+      background: #321b1b;
+      border-color: #963e3e;
+      color: #ffc1c1;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .stat {
+      padding: 20px;
+      background: #191919;
+      border: 1px solid #443a2a;
+      border-radius: 13px;
+    }
+
+    .stat-value {
+      font-size: 27px;
+      font-weight: bold;
+      color: #CEB888;
+      margin-top: 10px;
+    }
+
+    .history-item {
+      padding: 18px 0;
+      border-bottom: 1px solid #363636;
+    }
+
+    .history-item:last-child {
+      border-bottom: 0;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .history-date {
+      color: #CEB888;
+      font-weight: bold;
+    }
+
+    .history-mood {
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .history-details {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      color: #bbb;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .history-notes {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 13px;
+      color: #aaa;
+      margin: 12px 0 0;
+      line-height: 1.5;
+    }
+
+    .empty {
+      color: #aaa;
+      padding: 20px;
+      border: 1px dashed #555;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 650px) {
+      h1 {
+        font-size: 30px;
+      }
+
+      .card {
+        padding: 19px;
+      }
+
+      .input-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .rating-options {
+        gap: 6px;
+      }
+
+      .button {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <nav>
+    <a href="/dashboard" class="brand">
+      BoilerFit
+    </a>
+
+    <a href="/dashboard" class="back">
+      ← Dashboard
+    </a>
+  </nav>
+</header>
+
+<main>
+
+  <p class="kicker">YOUR DAILY WELLNESS</p>
+
+  <h1>
+    Daily <span class="gold">Check-In</span>
+  </h1>
+
+  <p class="muted">
+    Take a moment to record how you're feeling.
+    Track your energy, soreness, mood, and
+    optional body weight over time.
+  </p>
+
+  <!-- QUICK SUMMARY -->
+
+  <div class="stats">
+
+    <div class="stat">
+      <div class="muted">
+        Total Check-In Days
+      </div>
+
+      <div class="stat-value"
+           th:text="${totalCheckIns}">
+        0
+      </div>
+    </div>
+
+    <div class="stat">
+      <div class="muted">
+        Today's Status
+      </div>
+
+      <div class="stat-value"
+           style="font-size: 19px;"
+           th:text="${checkIn != null}
+                     ? 'Completed'
+                     : 'Not Yet'">
+        Not Yet
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SUCCESS / ERROR MESSAGES -->
+
+  <div class="message"
+       th:if="${success != null}"
+       th:text="${success}">
+  </div>
+
+  <div class="message error"
+       th:if="${error != null}"
+       th:text="${error}">
+  </div>
+
+  <!-- CHECK-IN FORM -->
+
+  <section class="card">
+
+    <h2>How Are You Feeling Today?</h2>
+
+    <p class="muted">
+      Date:
+      <span class="gold" th:text="${today}">
+                2026-12-03
+            </span>
+    </p>
+
+    <p class="muted"
+       th:if="${checkIn != null}">
+      You've already checked in today.
+      You can update your answers below.
+    </p>
+
+    <form method="post"
+          th:action="@{/daily-check-in}">
+
+      <!-- ENERGY LEVEL -->
+
+      <div class="field">
+
+        <label class="field-label">
+          Energy Level
+        </label>
+
+        <p class="hint">
+          How energetic do you feel?
+        </p>
+
+        <div class="rating-options">
+
+          <label class="rating-option"
+                 th:each="rating : ${#numbers.sequence(1,5)}">
+
+            <input type="radio"
+                   name="energyLevel"
+                   th:value="${rating}"
+                   th:checked="${checkIn != null
+                                   and checkIn.energyLevel == rating}"
+                   required>
+
+            <span th:text="${rating}">1</span>
+
+          </label>
+
+        </div>
+
+        <div class="rating-labels">
+          <span>Very low</span>
+          <span>Excellent</span>
+        </div>
+
+      </div>
+
+      <!-- SORENESS LEVEL -->
+
+      <div class="field">
+
+        <label class="field-label">
+          Muscle Soreness
+        </label>
+
+        <p class="hint">
+          How sore are your muscles today?
+        </p>
+
+        <div class="rating-options">
+
+          <label class="rating-option"
+                 th:each="rating : ${#numbers.sequence(1,5)}">
+
+            <input type="radio"
+                   name="sorenessLevel"
+                   th:value="${rating}"
+                   th:checked="${checkIn != null
+                                   and checkIn.sorenessLevel == rating}"
+                   required>
+
+            <span th:text="${rating}">1</span>
+
+          </label>
+
+        </div>
+
+        <div class="rating-labels">
+          <span>No soreness</span>
+          <span>Very sore</span>
+        </div>
+
+      </div>
+
+      <!-- MOOD AND BODY WEIGHT -->
+
+      <div class="input-grid">
+
+        <div class="field">
+
+          <label class="field-label"
+                 for="mood">
+            Mood
+          </label>
+
+          <p class="hint">
+            How are you feeling overall?
+          </p>
+
+          <select id="mood"
+                  name="mood"
+                  required>
+
+            <option value="">
+              Select your mood
+            </option>
+
+            <option value="GREAT"
+                    th:selected="${checkIn != null
+                                    and checkIn.mood == 'GREAT'}">
+              Great
+            </option>
+
+            <option value="GOOD"
+                    th:selected="${checkIn != null
+                                    and checkIn.mood == 'GOOD'}">
+              Good
+            </option>
+
+            <option value="OKAY"
+                    th:selected="${checkIn != null
+                                    and checkIn.mood == 'OKAY'}">
+              Okay
+            </option>
+
+            <option value="TIRED"
+                    th:selected="${checkIn != null
+                                    and checkIn.mood == 'TIRED'}">
+              Tired
+            </option>
+
+            <option value="STRESSED"
+                    th:selected="${checkIn != null
+                                    and checkIn.mood == 'STRESSED'}">
+              Stressed
+            </option>
+
+          </select>
+
+        </div>
+
+        <div class="field">
+
+          <label class="field-label"
+                 for="bodyWeightKg">
+            Body Weight (kg)
+          </label>
+
+          <p class="hint">
+            Optional — leave blank to skip.
+          </p>
+
+          <input type="number"
+                 id="bodyWeightKg"
+                 name="bodyWeightKg"
+                 min="20"
+                 max="400"
+                 step="0.01"
+                 placeholder="e.g. 61.5"
+                 th:value="${checkIn != null
+                               ? checkIn.bodyWeightKg
+                               : ''}">
+
+        </div>
+
+      </div>
+
+      <!-- NOTES -->
+
+      <div class="field">
+
+        <label class="field-label"
+               for="notes">
+          Today's Notes
+        </label>
+
+        <p class="hint">
+          Optional — anything you'd like to
+          remember about your day, recovery,
+          or training.
+        </p>
+
+        <textarea id="notes"
+                  name="notes"
+                  maxlength="500"
+                  placeholder="How was your day?"
+                  th:text="${checkIn != null
+                              ? checkIn.notes
+                              : ''}"></textarea>
+
+      </div>
+
+      <div class="actions">
+
+        <button type="submit" class="button"
+                th:text="${checkIn != null}
+                            ? 'Update Today’s Check-In'
+                            : 'Save Today’s Check-In'">
+
+          Save Today's Check-In
+
+        </button>
+
+        <a href="/dashboard"
+           class="button button-secondary">
+          Back to Dashboard
+        </a>
+
+      </div>
+
+    </form>
+
+  </section>
+
+  <!-- RECENT HISTORY -->
+
+  <section class="card">
+
+    <h2>Recent Check-Ins</h2>
+
+    <p class="muted">
+      Your latest 14 entries.
+      Check-ins are saved by date so
+      you can review past trends.
+    </p>
+
+    <div th:if="${history != null
+            and !#lists.isEmpty(history)}">
+
+      <div class="history-item"
+           th:each="entry : ${history}">
+
+        <div class="history-top">
+
+                    <span class="history-date"
+                          th:text="${entry.checkInDate}">
+                        2026-12-03
+                    </span>
+
+          <span class="history-mood"
+                th:text="${entry.mood}">
+                        GOOD
+                    </span>
+
+        </div>
+
+        <div class="history-details">
+
+                    <span>
+                        Energy:
+                        <strong th:text="${entry.energyLevel}">
+                            4
+                        </strong>/5
+                    </span>
+
+          <span>
+                        Soreness:
+                        <strong th:text="${entry.sorenessLevel}">
+                            2
+                        </strong>/5
+                    </span>
+
+          <span th:if="${entry.bodyWeightKg != null}">
+                        Weight:
+                        <strong th:text="${entry.bodyWeightKg}">
+                            61
+                        </strong> kg
+                    </span>
+
+        </div>
+
+        <p class="history-notes"
+           th:if="${entry.notes != null
+                       and !entry.notes.isEmpty()}"
+           th:text="${entry.notes}">
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="empty"
+         th:if="${history == null
+                or #lists.isEmpty(history)}">
+
+      No check-ins recorded yet.
+      Save today's check-in to start
+      building your wellness history.
+
+    </div>
+
+  </section>
+
+</main>
+
+</body>
+</html>

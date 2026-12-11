@@ -1,0 +1,560 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Workout Availability | BoilerFit</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #090909;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 8%;
+      border-bottom: 1px solid #29261f;
+    }
+
+    .navbar img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+
+    .brand {
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .gold {
+      color: #CEB888;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 680px;
+      margin: 55px auto 70px;
+    }
+
+    .step {
+      color: #CEB888;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .progress {
+      height: 6px;
+      background: #302d27;
+      border-radius: 10px;
+      margin: 17px 0 35px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 80%;
+      height: 100%;
+      background: #CEB888;
+    }
+
+    h1 {
+      font-size: 38px;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      color: #aaa;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+
+    .info-box {
+      background: #211d15;
+      border: 1px solid #625237;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 26px;
+    }
+
+    .info-box strong {
+      color: #CEB888;
+    }
+
+    .info-box p {
+      color: #c9c2b4;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 0;
+    }
+
+    .form-card {
+      background: #171717;
+      border: 1px solid #34312b;
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 9px;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 14px;
+      background: #222;
+      border: 1px solid #444;
+      border-radius: 9px;
+      color: white;
+      font-size: 15px;
+      color-scheme: dark;
+    }
+
+    select:focus, input:focus {
+      outline: 2px solid #CEB888;
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .add-btn {
+      width: 100%;
+      padding: 15px;
+      margin-top: 22px;
+      border: 1px solid #CEB888;
+      border-radius: 9px;
+      background: transparent;
+      color: #CEB888;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .add-btn:hover {
+      background: #292419;
+    }
+
+    .section-title {
+      font-size: 19px;
+      margin-top: 35px;
+    }
+
+    .slot-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .slot-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 18px;
+      background: #171717;
+      border: 1px solid #34312b;
+      border-radius: 11px;
+    }
+
+    .slot-day {
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .slot-time {
+      color: #aaa;
+      font-size: 14px;
+    }
+
+    .remove-btn {
+      background: transparent;
+      color: #ed9999;
+      border: 1px solid #633737;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .empty {
+      color: #888;
+      text-align: center;
+      padding: 25px;
+      border: 1px dashed #444;
+      border-radius: 12px;
+      margin-top: 18px;
+    }
+
+    .message {
+      font-size: 13px;
+      margin-top: 14px;
+      min-height: 20px;
+      color: #ed9999;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 13px;
+      margin-top: 32px;
+    }
+
+    .back, .continue {
+      padding: 17px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .back {
+      width: 35%;
+      background: #222;
+      border: 1px solid #444;
+      color: white;
+    }
+
+    .continue {
+      flex: 1;
+      background: #CEB888;
+      border: none;
+      color: #111;
+      cursor: pointer;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        margin-top: 35px;
+      }
+
+      h1 {
+        font-size: 30px;
+      }
+
+      .form-card {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="navbar">
+  <img src="/images/boilerfit-icon.png"
+       alt="BoilerFit logo">
+
+  <div class="brand">
+    Boiler<span class="gold">Fit</span>
+  </div>
+</header>
+
+<main class="container">
+
+  <div class="step">STEP 4 OF 5</div>
+
+  <div class="progress">
+    <div class="progress-fill"></div>
+  </div>
+
+  <h1>When are you free?</h1>
+
+  <p class="subtitle">
+    Tell BoilerFit when you're available to work out.
+    We'll use these time windows to build a workout
+    schedule that fits your week.
+  </p>
+
+  <div class="info-box">
+    <strong>✦ Your schedule, your way</strong>
+
+    <p>
+      You can add multiple available times for the same day.
+      For example, Monday 7–9 AM and Monday 5–8 PM.
+      Only enter times when you can realistically train.
+    </p>
+  </div>
+
+  <div class="message error"
+       th:if="${error}"
+       th:text="${error}"
+       role="alert">
+  </div>
+
+  <div class="form-card">
+
+    <label for="day">Day of the week</label>
+
+    <select id="day">
+      <option value="MONDAY">Monday</option>
+      <option value="TUESDAY">Tuesday</option>
+      <option value="WEDNESDAY">Wednesday</option>
+      <option value="THURSDAY">Thursday</option>
+      <option value="FRIDAY">Friday</option>
+      <option value="SATURDAY">Saturday</option>
+      <option value="SUNDAY">Sunday</option>
+    </select>
+
+    <div class="time-grid">
+
+      <div>
+        <label for="start">Available from</label>
+        <input type="time" id="start"
+               value="07:00" step="1800">
+      </div>
+
+      <div>
+        <label for="end">Available until</label>
+        <input type="time" id="end"
+               value="09:00" step="1800">
+      </div>
+
+    </div>
+
+    <button type="button"
+            class="add-btn"
+            onclick="addAvailability()">
+      + Add Available Time
+    </button>
+
+    <div class="message" id="message"
+         role="status" aria-live="polite"></div>
+
+  </div>
+
+  <h2 class="section-title">Your Available Times</h2>
+
+  <div id="emptyMessage" class="empty">
+    No available times added yet.
+  </div>
+
+  <div id="slotList" class="slot-list"></div>
+
+  <form id="availabilityForm"
+        th:action="@{/workout-availability}"
+        method="post">
+
+    <div id="hiddenInputs"></div>
+
+    <div class="buttons">
+      <a href="/fitness-preferences"
+         class="back">Back</a>
+
+      <button type="submit" class="continue">
+        Save &amp; Continue &rarr;
+      </button>
+    </div>
+
+  </form>
+
+</main>
+
+<!-- Previously saved workout availability from H2 -->
+<div id="savedAvailabilityData" hidden>
+
+  <div th:each="slot : ${savedSlots}"
+       th:attr="data-day=${slot.dayOfWeek},
+                  data-start=${slot.startTime},
+                  data-end=${slot.endTime}">
+  </div>
+
+</div>
+
+<script>
+  const slots = [];
+
+  const dayInput = document.getElementById("day");
+  const startInput = document.getElementById("start");
+  const endInput = document.getElementById("end");
+  const message = document.getElementById("message");
+  const slotList = document.getElementById("slotList");
+  const emptyMessage = document.getElementById("emptyMessage");
+  const hiddenInputs = document.getElementById("hiddenInputs");
+
+  const dayNames = {
+    MONDAY: "Monday",
+    TUESDAY: "Tuesday",
+    WEDNESDAY: "Wednesday",
+    THURSDAY: "Thursday",
+    FRIDAY: "Friday",
+    SATURDAY: "Saturday",
+    SUNDAY: "Sunday"
+  };
+
+  const dayOrder = Object.keys(dayNames);
+
+
+  // Load previously saved availability from H2
+  const savedAvailabilityElements =
+          document.querySelectorAll(
+                  "#savedAvailabilityData [data-day]"
+          );
+
+  savedAvailabilityElements.forEach(element => {
+
+    slots.push({
+      day: element.dataset.day,
+      start: element.dataset.start.substring(0, 5),
+      end: element.dataset.end.substring(0, 5)
+    });
+
+  });
+
+  // Sort saved availability from Monday to Sunday
+  slots.sort((a, b) => {
+    const dayDifference =
+            dayOrder.indexOf(a.day) -
+            dayOrder.indexOf(b.day);
+
+    if (dayDifference !== 0) {
+      return dayDifference;
+    }
+
+    return a.start.localeCompare(b.start);
+  });
+
+  // Display saved availability in the correct order
+  renderSlots();
+
+  function addAvailability() {
+    const day = dayInput.value;
+    const start = startInput.value;
+    const end = endInput.value;
+
+    message.textContent = "";
+
+    if (!start || !end || start >= end) {
+      message.textContent =
+              "End time must be later than start time.";
+      return;
+    }
+
+    const overlaps = slots.some(slot =>
+            slot.day === day &&
+            start < slot.end &&
+            end > slot.start
+    );
+
+    if (overlaps) {
+      message.textContent =
+              "This overlaps an existing available time.";
+      return;
+    }
+
+    slots.push({ day, start, end });
+
+    slots.sort((a, b) => {
+      const dayDifference =
+              dayOrder.indexOf(a.day) -
+              dayOrder.indexOf(b.day);
+
+      if (dayDifference !== 0) {
+        return dayDifference;
+      }
+
+      return a.start.localeCompare(b.start);
+    });
+
+    renderSlots();
+  }
+
+  function removeAvailability(index) {
+    slots.splice(index, 1);
+    renderSlots();
+  }
+
+  function formatTime(time) {
+    const [hours, minutes] = time.split(":");
+    const hour = Number(hours);
+
+    return (hour % 12 || 12) + ":" + minutes +
+            (hour < 12 ? " AM" : " PM");
+  }
+
+  function renderSlots() {
+    slotList.replaceChildren();
+    hiddenInputs.replaceChildren();
+
+    emptyMessage.style.display =
+            slots.length === 0 ? "block" : "none";
+
+    slots.forEach((slot, index) => {
+      const card = document.createElement("div");
+      card.className = "slot-card";
+
+      const details = document.createElement("div");
+
+      const day = document.createElement("div");
+      day.className = "slot-day";
+      day.textContent = dayNames[slot.day];
+
+      const time = document.createElement("div");
+      time.className = "slot-time";
+      time.textContent =
+              formatTime(slot.start) + " – " +
+              formatTime(slot.end);
+
+      details.append(day, time);
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "remove-btn";
+      remove.textContent = "Remove";
+      remove.addEventListener("click", () => {
+        removeAvailability(index);
+      });
+
+      card.append(details, remove);
+      slotList.appendChild(card);
+
+      // These values will be sent to Spring Boot
+      const values = {
+        dayOfWeek: slot.day,
+        startTime: slot.start,
+        endTime: slot.end
+      };
+
+      Object.entries(values).forEach(([name, value]) => {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = name;
+        input.value = value;
+
+        hiddenInputs.appendChild(input);
+      });
+    });
+  }
+
+  document.getElementById("availabilityForm")
+          .addEventListener("submit", function(event) {
+
+            if (slots.length === 0) {
+              event.preventDefault();
+
+              message.textContent =
+                      "Please add at least one available time.";
+            }
+          });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Profile | BoilerFit</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #080808;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .navbar {
+      padding: 22px 8%;
+      border-bottom: 1px solid #29261f;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .navbar img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+
+    .brand {
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .gold {
+      color: #CEB888;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 520px;
+      margin: 65px auto;
+    }
+
+    .step {
+      color: #CEB888;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .progress {
+      height: 6px;
+      background: #302d27;
+      border-radius: 10px;
+      margin: 17px 0 35px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: #CEB888;
+    }
+
+    h1 {
+      font-size: 38px;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      color: #aaa;
+      line-height: 1.6;
+      margin-bottom: 35px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 9px;
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 16px;
+      background: #191919;
+      border: 1px solid #38342c;
+      border-radius: 10px;
+      color: white;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #CEB888;
+    }
+
+    .optional {
+      color: #888;
+      font-weight: normal;
+    }
+
+    .continue-btn {
+      width: 100%;
+      padding: 17px;
+      background: #CEB888;
+      color: #111;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+
+    .continue-btn:hover {
+      background: #e4cfa2;
+    }
+
+    .note {
+      text-align: center;
+      color: #888;
+      font-size: 12px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        margin: 40px auto;
+      }
+
+      h1 {
+        font-size: 30px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="navbar">
+  <img src="/images/boilerfit-icon.png" alt="BoilerFit logo">
+  <div class="brand">Boiler<span class="gold">Fit</span></div>
+</header>
+
+<main class="container">
+
+  <div class="step">STEP 1 OF 5</div>
+
+  <div class="progress">
+    <div class="progress-fill"></div>
+  </div>
+
+  <h1>Tell us about yourself.</h1>
+
+  <p class="subtitle">
+    Let's personalize your BoilerFit experience.
+    Just a few quick details to get started.
+  </p>
+
+  <form th:action="@{/student-profile}" method="post">
+
+    <div class="form-group">
+      <label for="name">Preferred name</label>
+      <input type="text"
+             id="name"
+             name="name"
+             th:value="${preferredName}"
+             placeholder="What should we call you?"
+             maxlength="50"
+             required>
+    </div>
+
+    <div class="form-group">
+      <label for="year">Year of study</label>
+      <select id="year" name="year" required>
+        <option value="" disabled
+                th:selected="${year == null or year == ''}">
+          Select your year
+        </option>
+
+        <option value="Freshman"
+                th:selected="${year == 'Freshman'}">
+          Freshman
+        </option>
+
+        <option value="Sophomore"
+                th:selected="${year == 'Sophomore'}">
+          Sophomore
+        </option>
+
+        <option value="Junior"
+                th:selected="${year == 'Junior'}">
+          Junior
+        </option>
+
+        <option value="Senior"
+                th:selected="${year == 'Senior'}">
+          Senior
+        </option>
+
+        <option value="Graduate"
+                th:selected="${year == 'Graduate'}">
+          Graduate student
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="major">
+        Major <span class="optional">(optional)</span>
+      </label>
+
+      <input type="text"
+             id="major"
+             name="major"
+             th:value="${major}"
+             placeholder="e.g. Computer Science"
+             maxlength="100">
+    </div>
+
+    <button type="submit" class="continue-btn">
+      Continue &rarr;
+    </button>
+
+  </form>
+
+  <p class="note">You can always update these details later.</p>
+
+</main>
+
+</body>
+</html>

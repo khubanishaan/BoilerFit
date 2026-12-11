@@ -1,0 +1,605 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+
+  <link rel="icon" type="image/png"
+        href="/images/boilerfit-icon.png">
+
+  <title>My Progress | BoilerFit</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #090909;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      background: #111;
+      border-bottom: 1px solid #393024;
+    }
+
+    .nav {
+      max-width: 1100px;
+      margin: auto;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      color: #CEB888;
+      font-size: 24px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .nav-link {
+      color: #ddd;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    main {
+      max-width: 1100px;
+      padding: 0 20px 80px;
+      margin: 46px auto;
+    }
+
+    .kicker {
+      color: #CEB888;
+      letter-spacing: 2px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    h1 {
+      font-size: 40px;
+      margin: 10px 0 12px;
+    }
+
+    h2 {
+      font-size: 23px;
+      margin: 0 0 18px;
+    }
+
+    .muted {
+      color: #aaa;
+      line-height: 1.6;
+    }
+
+    .gold {
+      color: #CEB888;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin: 32px 0;
+    }
+
+    .stat {
+      background: #191919;
+      border: 1px solid #3d3529;
+      border-radius: 15px;
+      padding: 22px;
+    }
+
+    .stat-label {
+      color: #aaa;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .stat-value {
+      color: #CEB888;
+      font-weight: bold;
+      font-size: 29px;
+      overflow-wrap: anywhere;
+    }
+
+    .stat-subtitle {
+      color: #888;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    .panel {
+      background: #191919;
+      border: 1px solid #3d3529;
+      padding: 26px;
+      border-radius: 16px;
+      margin-top: 26px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      height: 15px;
+      background: #303030;
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 18px 0 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #CEB888;
+      border-radius: 20px;
+    }
+
+    .record-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .record {
+      background: #232323;
+      padding: 18px;
+      border: 1px solid #3d3529;
+      border-radius: 12px;
+    }
+
+    .record-name {
+      color: #fff;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .record-weight {
+      color: #CEB888;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .record-detail {
+      color: #aaa;
+      margin-top: 7px;
+      font-size: 12px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 19px 0;
+      border-bottom: 1px solid #343434;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .history-name {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 7px;
+    }
+
+    .history-date {
+      color: #aaa;
+      font-size: 13px;
+    }
+
+    .status {
+      color: #CEB888;
+      font-size: 11px;
+      font-weight: bold;
+      display: block;
+      margin-top: 9px;
+    }
+
+    .status-in-progress {
+      color: #aaa;
+    }
+
+    .btn {
+      display: inline-block;
+      background: #CEB888;
+      color: #111;
+      text-decoration: none;
+      border-radius: 9px;
+      padding: 12px 17px;
+      font-size: 13px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .btn:hover {
+      background: #e6d09c;
+    }
+
+    .btn-secondary {
+      background: #303030;
+      border: 1px solid #555;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #414141;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 30px;
+    }
+
+    .empty {
+      padding: 20px;
+      color: #aaa;
+      background: #222;
+      border: 1px dashed #555;
+      border-radius: 10px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 850px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 550px) {
+      h1 {
+        font-size: 30px;
+      }
+
+      .stats-grid,
+      .record-list {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        padding: 19px;
+      }
+
+      .history-item {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <nav class="nav">
+    <a href="/dashboard" class="brand">
+      BoilerFit
+    </a>
+
+    <a href="/dashboard" class="nav-link">
+      ← Dashboard
+    </a>
+  </nav>
+</header>
+
+<main>
+
+  <p class="kicker">YOUR FITNESS JOURNEY</p>
+
+  <h1>My <span class="gold">Progress</span></h1>
+
+  <p class="muted">
+    Track your completed workouts, training
+    volume, consistency, and heaviest recorded
+    weights. Everything here comes from your
+    saved workout logs.
+  </p>
+
+  <!-- ==================================== -->
+  <!-- OVERVIEW STATS -->
+  <!-- ==================================== -->
+
+  <section class="stats-grid">
+
+    <div class="stat">
+      <div class="stat-label">
+        Completed Workouts
+      </div>
+
+      <div class="stat-value"
+           th:text="${progress.completedWorkouts}">
+        0
+      </div>
+
+      <div class="stat-subtitle">
+        All time
+      </div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">
+        Workouts This Week
+      </div>
+
+      <div class="stat-value">
+                <span th:text="${progress.workoutsThisWeek}">
+                    0
+                </span>
+        /
+        <span th:text="${progress.weeklyTarget}">
+                    3
+                </span>
+      </div>
+
+      <div class="stat-subtitle">
+        Completed / target
+      </div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">
+        Completed Sets
+      </div>
+
+      <div class="stat-value"
+           th:text="${progress.completedSets}">
+        0
+      </div>
+
+      <div class="stat-subtitle">
+        All time
+      </div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">
+        Logged Training Volume
+      </div>
+
+      <div class="stat-value">
+                <span th:text="${progress.totalVolumeKg}">
+                    0
+                </span>
+        <span style="font-size: 15px;">kg</span>
+      </div>
+
+      <div class="stat-subtitle">
+        Sum of reps × weight
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ==================================== -->
+  <!-- WEEKLY CONSISTENCY -->
+  <!-- ==================================== -->
+
+  <section class="panel">
+
+    <div class="panel-header">
+      <h2>This Week's Progress</h2>
+
+      <span class="gold"
+            th:text="${progress.weeklyPercentage + '%'}">
+                0%
+            </span>
+    </div>
+
+    <p class="muted">
+            <span th:text="${progress.weekStart}">
+                2026-12-01
+            </span>
+      –
+      <span th:text="${progress.weekEnd}">
+                2026-12-07
+            </span>
+    </p>
+
+    <div class="progress-track"
+         role="progressbar"
+         aria-label="Weekly workout goal progress"
+         aria-valuemin="0"
+         aria-valuemax="100"
+         th:attr="aria-valuenow=${progress.weeklyPercentage}">
+
+      <div class="progress-fill"
+           th:style="|width: ${progress.weeklyPercentage}%;|">
+      </div>
+
+    </div>
+
+    <p class="muted"
+       th:if="${progress.weeklyTarget > 0}">
+
+      You've completed
+      <strong th:text="${progress.workoutsThisWeek}">
+        0
+      </strong>
+      workout(s) this week toward your goal of
+      <strong th:text="${progress.weeklyTarget}">
+        3
+      </strong>.
+
+    </p>
+
+    <p class="muted"
+       th:if="${progress.weeklyTarget == 0}">
+
+      Set your weekly workout target
+      in Fitness Preferences to see
+      your goal progress here.
+
+    </p>
+
+  </section>
+
+  <!-- ==================================== -->
+  <!-- HEAVIEST LOGGED WEIGHTS -->
+  <!-- ==================================== -->
+
+  <section class="panel">
+
+    <h2>Heaviest Recorded Weights</h2>
+
+    <p class="muted">
+      Your heaviest logged completed set
+      for each exercise. These are training
+      records, not estimated one-rep maximums.
+    </p>
+
+    <div class="record-list"
+         th:if="${!#lists.isEmpty(progress.topWeights)}">
+
+      <div class="record"
+           th:each="record : ${progress.topWeights}">
+
+        <div class="record-name"
+             th:text="${record.exerciseName}">
+          Barbell Bench Press
+        </div>
+
+        <div class="record-weight">
+                    <span th:text="${record.weightKg}">
+                        40
+                    </span> kg
+        </div>
+
+        <div class="record-detail">
+          Logged for
+          <span th:text="${record.reps}">
+                        10
+                    </span>
+          reps
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="empty"
+         th:if="${#lists.isEmpty(progress.topWeights)}">
+
+      No recorded weights yet.
+      Complete a workout and enter your
+      actual reps and weight to start
+      building your strength records.
+
+    </div>
+
+  </section>
+
+  <!-- ==================================== -->
+  <!-- RECENT WORKOUTS -->
+  <!-- ==================================== -->
+
+  <section class="panel">
+
+    <h2>Recent Workouts</h2>
+
+    <div th:if="${!#lists.isEmpty(progress.recentWorkouts)}">
+
+      <div class="history-item"
+           th:each="workout : ${progress.recentWorkouts}">
+
+        <div>
+          <div class="history-name"
+               th:text="${workout.workoutName}">
+            Full Body A
+          </div>
+
+          <div class="history-date"
+               th:text="${workout.workoutDate}">
+            2026-12-03
+          </div>
+
+          <span class="status"
+                th:classappend="${workout.status == 'COMPLETED'}
+                            ? ''
+                            : 'status-in-progress'"
+                th:text="${workout.status == 'COMPLETED'}
+                            ? 'COMPLETED'
+                            : 'IN PROGRESS'">
+                        COMPLETED
+                    </span>
+
+          <div class="history-date"
+               style="margin-top: 7px;">
+
+                        <span th:text="${workout.completedSets}">
+                            0
+                        </span>
+            set(s) checked off
+
+          </div>
+        </div>
+
+        <a class="btn btn-secondary"
+           th:href="@{/workout-tracking/{id}(id=${workout.id})}">
+          View Workout →
+        </a>
+
+      </div>
+
+    </div>
+
+    <div class="empty"
+         th:if="${#lists.isEmpty(progress.recentWorkouts)}">
+
+      Your workout history is empty.
+      Start your first workout to see
+      your training journey here.
+
+    </div>
+
+  </section>
+
+  <!-- ==================================== -->
+  <!-- NAVIGATION -->
+  <!-- ==================================== -->
+
+  <div class="actions">
+
+    <a href="/workout-tracking"
+       class="btn">
+      Track a Workout →
+    </a>
+
+    <a href="/workout-plan"
+       class="btn btn-secondary">
+      My Workout Plan →
+    </a>
+
+    <a href="/dashboard"
+       class="btn btn-secondary">
+      Back to Dashboard
+    </a>
+
+  </div>
+
+</main>
+
+</body>
+</html>

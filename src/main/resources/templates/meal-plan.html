@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d0d0d">
+  <link rel="icon" type="image/png" href="/images/boilerfit-icon.png">
+  <title>My Weekly Meal Plan | BoilerFit</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0c0c0c; --card:#202020; --soft:#292929; --gold:#CEB888; --muted:#aaa; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#090909; color:white; font-family:Arial,Helvetica,sans-serif; }
+    a { color:var(--gold); }
+    header { border-bottom:1px solid #3d3426; background:#101010; }
+    .nav { max-width:1160px; margin:0 auto; padding:18px 22px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .brand { font-weight:800; font-size:24px; text-decoration:none; }
+    .back { color:#ddd; text-decoration:none; font-size:14px; }
+    main { max-width:1160px; margin:34px auto 80px; padding:0 20px; }
+    .planner { padding:30px; border:1px solid #5d4c31; background:#101010; border-radius:24px; }
+    .eyebrow { color:var(--gold); letter-spacing:1.5px; text-transform:uppercase; font-size:12px; margin:0 0 9px; }
+    h1 { font-size:36px; letter-spacing:-.6px; margin:0 0 10px; }
+    .subtext { color:var(--muted); margin:0; line-height:1.55; }
+    .top { display:flex; justify-content:space-between; gap:12px; }
+    .calendar { color:var(--gold); font-size:32px; }
+    .filters { padding-top:24px; display:grid; grid-template-columns:1fr 250px; gap:28px; }
+    .field-title { font-size:15px; color:#ccc; display:block; margin:0 0 12px; }
+    .court-options { display:grid; gap:12px; }
+    .court-option { display:flex; align-items:center; gap:12px; font-size:18px; cursor:pointer; }
+    .court-option input { width:20px; height:20px; margin:0; accent-color:var(--gold); }
+    .select-field { border:1px solid #625338; border-radius:9px; background:#282828; padding:12px; color:white; width:100%; font-size:15px; }
+    .filter-help { color:#888; font-size:12px; line-height:1.5; padding-top:12px; }
+    .week-title { margin-top:30px; color:#b8a27b; font-size:14px; }
+    .day-tabs { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; margin-top:12px; }
+    .day-tab { background:#2a2a2a; color:#ddd; border:0; padding:15px 6px; border-radius:10px; font-size:14px; cursor:pointer; }
+    .day-tab.active { background:var(--gold); color:#101010; }
+    .day-tab:focus-visible { outline:2px solid white; outline-offset:3px; }
+    .day-panel { display:none; padding-top:16px; }
+    .day-panel.active { display:block; }
+    .day-heading { color:var(--gold); font-size:20px; margin:10px 0 18px; font-weight:500; }
+    .meal-card { background:var(--card); border-radius:17px; padding:22px; margin:12px 0; border:1px solid #292929; }
+    .meal-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .meal-title { font-size:21px; font-weight:700; margin:0; }
+    .court-mini { background:#303030; border:1px solid #555; border-radius:8px; padding:9px 11px; color:#eee; max-width:260px; }
+    .meal-status { color:var(--gold); font-size:12px; margin:14px 0 6px; font-weight:700; }
+    .dish-list { padding:0; margin:10px 0; list-style:none; display:grid; gap:9px; }
+    .dish-list li { padding:11px 12px; border-radius:9px; background:#292929; }
+    .dish-name { display:block; font-weight:700; margin-bottom:4px; }
+    .dish-station { display:block; color:#aaa; font-size:12px; }
+    .explanation { color:#bbb; font-size:13px; line-height:1.6; margin:12px 0 0; }
+    .unavailable { color:#b6b6b6; line-height:1.6; }
+    .source-note { color:#aaa; font-size:12px; line-height:1.7; margin-top:25px; }
+    .source-note strong { color:var(--gold); }
+    .top-badge { display:inline-block; border:1px solid #5a4b30; color:var(--gold); padding:6px 11px; border-radius:30px; margin-top:13px; font-size:12px; }
+    .hint { color:#aaa; font-size:13px; line-height:1.5; margin:8px 0 0; }
+    @media(max-width:760px) { .planner{padding:20px;} h1{font-size:27px;} .filters{grid-template-columns:1fr;} .court-option{font-size:15px;} .day-tab{padding:13px 2px;font-size:12px;} .meal-card{padding:16px;} .court-mini{width:100%;max-width:100%;} }
+  </style>
+</head>
+<body>
+<header>
+  <nav class="nav">
+    <a class="brand" href="/dashboard">Boiler<span style="color:#CEB888">Fit</span></a>
+    <a class="back" href="/dashboard">← Dashboard</a>
+  </nav>
+</header>
+<main>
+  <div class="planner">
+    <div class="top">
+      <div>
+        <p class="eyebrow">BoilerFit AI Nutrition</p>
+        <h1>My Weekly Meal Plan</h1>
+        <p class="subtext">7 days · Breakfast, lunch &amp; dinner · Based on your <span style="color:#CEB888" th:text="${goal}">MUSCLE</span> goal</p>
+        <span class="top-badge" th:text="${aiConfigured} ? 'AI enabled (falls back to goal-based picks if unavailable)' : 'Goal-based picks · Add OPENAI_API_KEY to enable AI'">Goal-based picks</span>
+      </div>
+      <span class="calendar" aria-hidden="true">▦</span>
+    </div>
+
+    <!-- Global settings apply to the entire visible week's baseline menu. -->
+    <form class="filters" th:action="@{/meal-plan}" method="get" id="settingsForm">
+      <div>
+        <label class="field-title">Choose dining court for the whole week</label>
+        <div class="court-options">
+          <label class="court-option" th:each="courtOption : ${courts}">
+            <input type="radio" name="court" th:value="${courtOption.code}"
+                   th:checked="${courtOption.code == selectedCourt}" onchange="this.form.requestSubmit()">
+            <span th:text="${courtOption.name}">Windsor Dining Court</span>
+          </label>
+        </div>
+        <p class="filter-help">You can also change the dining court for just one breakfast, lunch, or dinner below.</p>
+      </div>
+      <div>
+        <label class="field-title" for="diet">Dietary preference</label>
+        <select class="select-field" id="diet" name="diet" onchange="this.form.requestSubmit()">
+          <option value="ANY" th:selected="${diet == 'ANY'}">No dietary filter</option>
+          <option value="VEGETARIAN" th:selected="${diet == 'VEGETARIAN'}">Vegetarian</option>
+          <option value="VEGAN" th:selected="${diet == 'VEGAN'}">Vegan</option>
+        </select>
+        <p class="hint">Filtering uses Purdue's tags, which can be incomplete. Always verify allergies and ingredients with dining staff.</p>
+      </div>
+    </form>
+
+    <div class="week-title">Week of <span th:text="${weekStart}">2026-11-30</span> – <span th:text="${weekEnd}">2026-12-06</span></div>
+    <div class="day-tabs" role="tablist" aria-label="Choose day of the week">
+      <button th:each="day : ${days}" type="button" class="day-tab"
+              th:attr="data-day=${day.date},aria-label=${day.date.dayOfWeek + ' ' + day.date}"
+              th:text="${#strings.substring(day.date.dayOfWeek.toString(),0,3)}">MON</button>
+    </div>
+
+    <section th:each="day : ${days}" class="day-panel" th:attr="data-day=${day.date}">
+      <h2 class="day-heading">
+        <span th:text="${day.date.dayOfWeek}">MONDAY</span>
+        · <span th:text="${day.date}">2026-11-30</span>
+      </h2>
+      <article th:each="meal : ${day.meals}" class="meal-card"
+               th:attr="data-date=${meal.date},data-meal=${meal.type}">
+        <div class="meal-header">
+          <h3 class="meal-title" th:text="${meal.type}">Breakfast</h3>
+          <select class="court-mini per-meal-court"
+                  th:attr="aria-label=${'Change dining court for ' + meal.type + ' on ' + day.date}">
+            <option th:each="courtOption : ${courts}" th:value="${courtOption.code}"
+                    th:selected="${courtOption.code == selectedCourt}"
+                    th:text="${courtOption.name}">Windsor Dining Court</option>
+          </select>
+        </div>
+        <div class="meal-status" th:text="${meal.aiSelected} ? 'AI RECOMMENDATION' : (${meal.available} ? 'GOAL-BASED RECOMMENDATION' : 'MENU STATUS')">MENU STATUS</div>
+        <div class="meal-result">
+          <div th:if="${meal.available}">
+            <ul class="dish-list">
+              <li th:each="food : ${meal.items}">
+                <span class="dish-name" th:text="${food.name}">Menu food item</span>
+                <span class="dish-station" th:text="${food.station}">Dining station</span>
+              </li>
+            </ul>
+            <p class="explanation" th:text="${meal.explanation}">Recommendation explanation</p>
+          </div>
+          <p th:unless="${meal.available}" class="unavailable" th:text="${meal.message}">No published menu yet.</p>
+        </div>
+      </article>
+    </section>
+
+    <p class="source-note"><strong>Source:</strong> published Purdue Dining &amp; Culinary menus.
+      Plans reflect announced offerings, not guaranteed live availability. Portions, calorie values and protein grams are not inferred.
+      For allergies, confirm with dining staff; menu labels do not guarantee against cross-contact.
+      <a href="https://dining.purdue.edu/" target="_blank" rel="noopener noreferrer">Official Purdue Dining website</a>.
+    </p>
+  </div>
+</main>
+<script th:inline="javascript">
+  (() => {
+    const today = /*[[${today.toString()}]]*/ '2026-12-03';
+    const diet = /*[[${diet}]]*/ 'ANY';
+    const panels = Array.from(document.querySelectorAll('.day-panel'));
+    const tabs = Array.from(document.querySelectorAll('.day-tab'));
+    const remembered = location.hash.slice(1);
+    const start = panels.some(p => p.dataset.day === remembered) ? remembered : today;
+
+    function show(date) {
+      panels.forEach(p => p.classList.toggle('active', p.dataset.day === date));
+      tabs.forEach(b => {
+        const active = b.dataset.day === date;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      history.replaceState(null, '', '#' + date);
+    }
+    tabs.forEach(b => b.addEventListener('click', () => show(b.dataset.day)));
+    show(start);
+
+    function buildMeal(content, response) {
+      content.replaceChildren();
+      if (!response.available) {
+        const message = document.createElement('p');
+        message.className = 'unavailable';
+        message.textContent = response.message || 'No published menu for this selection.';
+        content.appendChild(message);
+        return;
+      }
+      const ul = document.createElement('ul');
+      ul.className = 'dish-list';
+      for (const food of response.items || []) {
+        const li = document.createElement('li');
+        const name = document.createElement('span');
+        name.className = 'dish-name';
+        name.textContent = food.name;
+        const station = document.createElement('span');
+        station.className = 'dish-station';
+        station.textContent = food.station || 'Dining court';
+        li.append(name, station);
+        ul.appendChild(li);
+      }
+      const why = document.createElement('p');
+      why.className = 'explanation';
+      why.textContent = response.explanation || '';
+      content.append(ul, why);
+    }
+
+    document.querySelectorAll('.per-meal-court').forEach(select => {
+      select.dataset.currentCourt = select.value;
+      select.addEventListener('change', async () => {
+        const card = select.closest('.meal-card');
+        const status = card.querySelector('.meal-status');
+        const result = card.querySelector('.meal-result');
+        const previous = select.dataset.currentCourt;
+        select.disabled = true;
+        status.textContent = 'CHECKING PURDUE MENU...';
+        const params = new URLSearchParams({
+          date:card.dataset.date, type:card.dataset.meal,
+          court:select.value, diet
+        });
+        try {
+          const r = await fetch('/meal-plan/meal?' + params, {headers:{'Accept':'application/json'}});
+          if (!r.ok) throw new Error('Unable to load the selected dining court.');
+          const data = await r.json();
+          buildMeal(result, data);
+          status.textContent = data.aiSelected ? 'AI RECOMMENDATION' :
+                  (data.available ? 'GOAL-BASED RECOMMENDATION' : 'MENU STATUS');
+          select.dataset.currentCourt = select.value;
+        } catch (e) {
+          select.value = previous;
+          status.textContent = 'UPDATE FAILED · PREVIOUS SELECTION SHOWN';
+        } finally {
+          select.disabled = false;
+        }
+      });
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#090909">
+
+  <title>Workout Tracking | BoilerFit</title>
+
+  <link rel="icon" type="image/png"
+        href="/images/boilerfit-icon.png">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #090909;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      border-bottom: 1px solid #342e24;
+      background: #111;
+    }
+
+    nav {
+      max-width: 1100px;
+      margin: auto;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand {
+      color: #CEB888;
+      font-size: 23px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .back {
+      color: #ddd;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 42px auto;
+      padding: 0 20px 70px;
+    }
+
+    .kicker {
+      font-size: 12px;
+      color: #CEB888;
+      letter-spacing: 2px;
+      font-weight: bold;
+    }
+
+    h1 {
+      font-size: 36px;
+      margin: 12px 0;
+    }
+
+    h2 {
+      font-size: 22px;
+    }
+
+    .muted {
+      color: #aaa;
+      line-height: 1.6;
+    }
+
+    .section {
+      margin-top: 32px;
+    }
+
+    .card {
+      background: #191919;
+      border: 1px solid #383126;
+      border-radius: 15px;
+      padding: 23px;
+      margin-top: 14px;
+    }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .card-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .gold {
+      color: #CEB888;
+    }
+
+    .btn {
+      display: inline-block;
+      background: #CEB888;
+      border: 0;
+      border-radius: 9px;
+      color: #111;
+      padding: 13px 19px;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .btn:hover {
+      background: #e8d2a0;
+    }
+
+    .btn-secondary {
+      background: #303030;
+      color: white;
+      border: 1px solid #555;
+    }
+
+    .btn-secondary:hover {
+      background: #444;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 25px;
+    }
+
+    .message {
+      border: 1px solid #66512d;
+      background: #262014;
+      color: #ead4a4;
+      border-radius: 10px;
+      padding: 15px;
+      margin: 20px 0;
+    }
+
+    .error {
+      border-color: #963d3d;
+      background: #301919;
+      color: #ffb8b8;
+    }
+
+    .status {
+      display: inline-block;
+      color: #CEB888;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    th {
+      text-align: left;
+      color: #CEB888;
+      padding: 14px 10px;
+      font-size: 12px;
+      border-bottom: 1px solid #4b4030;
+    }
+
+    td {
+      padding: 14px 10px;
+      border-bottom: 1px solid #333;
+      font-size: 14px;
+    }
+
+    .exercise-name {
+      font-weight: bold;
+    }
+
+    .target {
+      color: #aaa;
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    input[type="number"] {
+      width: 95px;
+      max-width: 100%;
+      background: #252525;
+      color: #fff;
+      border: 1px solid #555;
+      border-radius: 7px;
+      padding: 11px 9px;
+    }
+
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: #CEB888;
+      cursor: pointer;
+    }
+
+    input:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .empty {
+      color: #aaa;
+      padding: 26px;
+      border: 1px dashed #555;
+      border-radius: 12px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 650px) {
+
+      h1 {
+        font-size: 29px;
+      }
+
+      .card {
+        padding: 17px;
+      }
+
+      .btn {
+        width: 100%;
+        text-align: center;
+      }
+
+      .buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+
+<header>
+  <nav>
+    <a class="brand" href="/dashboard">
+      BoilerFit
+    </a>
+
+    <a class="back" href="/dashboard">
+      ← Dashboard
+    </a>
+  </nav>
+</header>
+
+<main>
+
+  <p class="kicker">BOILERFIT TRAINING</p>
+
+  <!-- ====================================== -->
+  <!-- WORKOUT TRACKING HOME -->
+  <!-- ====================================== -->
+
+  <div th:if="${log == null}">
+
+    <h1>Workout Tracking</h1>
+
+    <p class="muted">
+      Start a scheduled workout, record your
+      actual sets and reps, and track your
+      progress over time.
+    </p>
+
+    <div class="message error"
+         th:if="${error != null}"
+         th:text="${error}">
+    </div>
+
+    <div class="message"
+         th:if="${success != null}"
+         th:text="${success}">
+    </div>
+
+    <section class="section">
+
+      <h2>Your Scheduled Workouts</h2>
+
+      <div th:if="${sessions != null
+                    and !#lists.isEmpty(sessions)}">
+
+        <div class="card"
+             th:each="workout : ${sessions}">
+
+          <div class="card-row">
+
+            <div>
+              <div class="gold"
+                   th:text="${workout.dayOfWeek}">
+                MONDAY
+              </div>
+
+              <div class="card-title"
+                   th:text="${workout.workoutName}">
+                Full Body A
+              </div>
+
+              <p class="muted">
+                                <span th:text="${workout.startTime}">
+                                    07:00
+                                </span>
+                –
+                <span th:text="${workout.endTime}">
+                                    08:00
+                                </span>
+              </p>
+            </div>
+
+            <form method="post"
+                  th:action="@{/workout-tracking/start/{id}(id=${workout.id})}">
+
+              <button class="btn" type="submit">
+                Start / Resume →
+              </button>
+
+            </form>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="empty"
+           th:if="${sessions == null
+                    or #lists.isEmpty(sessions)}">
+
+        You don't have a workout plan yet.
+        Generate one first.
+
+        <p>
+          <a class="back gold"
+             href="/workout-plan">
+            Open Workout Plan →
+          </a>
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- WORKOUT HISTORY -->
+
+    <section class="section">
+
+      <h2>Workout History</h2>
+
+      <div th:if="${logs != null
+                    and !#lists.isEmpty(logs)}">
+
+        <div class="card"
+             th:each="past : ${logs}">
+
+          <div class="card-row">
+
+            <div>
+
+              <div class="card-title"
+                   th:text="${past.workoutName}">
+                Full Body A
+              </div>
+
+              <p class="muted"
+                 th:text="${past.workoutDate}">
+                2026-12-03
+              </p>
+
+              <span class="status"
+                    th:text="${past.status == 'COMPLETED'}
+                                  ? 'COMPLETED'
+                                  : 'IN PROGRESS'">
+                            </span>
+
+            </div>
+
+            <a class="btn btn-secondary"
+               th:href="@{/workout-tracking/{id}(id=${past.id})}">
+
+              View Workout →
+
+            </a>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="empty"
+           th:if="${logs == null
+                    or #lists.isEmpty(logs)}">
+
+        No workout history yet.
+        Complete your first workout to
+        start building your training record.
+
+      </div>
+
+    </section>
+
+  </div>
+
+
+  <!-- ====================================== -->
+  <!-- INDIVIDUAL WORKOUT LOGGER -->
+  <!-- ====================================== -->
+
+  <div th:if="${log != null}">
+
+    <h1 th:text="${log.workoutName}">
+      Full Body A
+    </h1>
+
+    <p class="muted">
+
+      Workout date:
+      <span th:text="${log.workoutDate}">
+                2026-12-03
+            </span>
+
+      ·
+
+      <span class="gold"
+            th:text="${log.completed}
+                  ? 'Completed'
+                  : 'In Progress'">
+                In Progress
+            </span>
+
+    </p>
+
+    <div class="message error"
+         th:if="${error != null}"
+         th:text="${error}">
+    </div>
+
+    <div class="message"
+         th:if="${success != null}"
+         th:text="${success}">
+    </div>
+
+    <div class="card">
+
+      <h2>Log Your Sets</h2>
+
+      <p class="muted">
+        Enter your actual repetitions and
+        weight in kilograms. Check a set
+        when you've completed it.
+        For cardio, simply mark it complete.
+      </p>
+
+      <form method="post"
+            th:action="@{/workout-tracking/{id}/save(id=${log.id})}">
+
+        <div class="table-wrap">
+
+          <table>
+
+            <thead>
+            <tr>
+              <th>Exercise</th>
+              <th>Set</th>
+              <th>Actual Reps</th>
+              <th>Weight (kg)</th>
+              <th>Done</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="set : ${log.sets}">
+
+              <td>
+
+                <div class="exercise-name"
+                     th:text="${set.exerciseName}">
+                  Bench Press
+                </div>
+
+                <div class="target">
+
+                  Target:
+                  <span th:text="${set.targetReps}">
+                                        8-12
+                                    </span>
+
+                  <span th:if="${set.cardio}">
+                                        · Cardio
+                                    </span>
+
+                </div>
+
+              </td>
+
+              <td th:text="${set.setNumber}">
+                1
+              </td>
+
+              <td>
+
+                <input type="number"
+                       min="0"
+                       max="1000"
+                       step="1"
+                       placeholder="Reps"
+                       th:name="${'reps_' + set.id}"
+                       th:value="${set.actualReps}"
+                       th:disabled="${log.completed or set.cardio}">
+
+              </td>
+
+              <td>
+
+                <input type="number"
+                       min="0"
+                       max="2000"
+                       step="0.01"
+                       placeholder="kg"
+                       th:name="${'weight_' + set.id}"
+                       th:value="${set.weightKg}"
+                       th:disabled="${log.completed or set.cardio}">
+
+              </td>
+
+              <td>
+
+                <input type="checkbox"
+                       value="true"
+                       th:name="${'done_' + set.id}"
+                       th:checked="${set.completed}"
+                       th:disabled="${log.completed}">
+
+              </td>
+
+            </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div class="buttons"
+             th:if="${!log.completed}">
+
+          <button type="submit"
+                  class="btn btn-secondary">
+
+            Save Progress
+
+          </button>
+
+          <button type="submit"
+                  class="btn"
+                  th:formaction="@{/workout-tracking/{id}/finish(id=${log.id})}">
+
+            Finish Workout ✓
+
+          </button>
+
+        </div>
+
+      </form>
+
+      <div class="message"
+           th:if="${log.completed}">
+
+        This workout has been completed.
+        Your training results are saved
+        in your workout history.
+
+      </div>
+
+    </div>
+
+    <div class="buttons">
+
+      <a href="/workout-tracking"
+         class="btn btn-secondary">
+
+        ← Back to Workout History
+
+      </a>
+
+      <a href="/dashboard"
+         class="btn btn-secondary">
+
+        Dashboard →
+
+      </a>
+
+    </div>
+
+  </div>
+
+</main>
+
+</body>
+</html>

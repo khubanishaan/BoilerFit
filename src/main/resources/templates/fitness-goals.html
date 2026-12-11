@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Fitness Goals | BoilerFit</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #080808;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 8%;
+      border-bottom: 1px solid #29261f;
+    }
+
+    .navbar img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+
+    .brand {
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .gold {
+      color: #CEB888;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 650px;
+      margin: 55px auto;
+    }
+
+    .step {
+      color: #CEB888;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .progress {
+      height: 6px;
+      background: #302d27;
+      border-radius: 10px;
+      margin: 17px 0 35px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 40%;
+      height: 100%;
+      background: #CEB888;
+    }
+
+    h1 {
+      font-size: 40px;
+      margin-bottom: 12px;
+      letter-spacing: -1px;
+    }
+
+    .subtitle {
+      color: #aaa;
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+
+    .goal-options {
+      display: grid;
+      gap: 13px;
+    }
+
+    .goal-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 17px;
+      padding: 22px;
+      border: 1px solid #34312b;
+      border-radius: 13px;
+      background: #171717;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .goal-card:hover {
+      border-color: #CEB888;
+      transform: translateY(-2px);
+    }
+
+    .goal-card:has(input:checked) {
+      border-color: #CEB888;
+      background: #292419;
+    }
+
+    .goal-card input {
+      position: absolute;
+      opacity: 0;
+    }
+
+    .goal-card:has(input:focus-visible) {
+      outline: 3px solid #CEB888;
+      outline-offset: 3px;
+    }
+
+    .goal-icon {
+      font-size: 28px;
+    }
+
+    .goal-info {
+      flex: 1;
+    }
+
+    .goal-info strong {
+      display: block;
+      font-size: 17px;
+      margin-bottom: 6px;
+    }
+
+    .goal-info span {
+      color: #aaa;
+      font-size: 13px;
+    }
+
+    .circle {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #777;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .goal-card:has(input:checked) .circle {
+      border: 6px solid #CEB888;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 13px;
+      margin-top: 30px;
+    }
+
+    .back-btn, .continue-btn {
+      padding: 17px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .back-btn {
+      width: 35%;
+      color: white;
+      background: #222;
+      border: 1px solid #444;
+    }
+
+    .continue-btn {
+      flex: 1;
+      background: #CEB888;
+      color: #111;
+      border: none;
+      cursor: pointer;
+    }
+
+    .continue-btn:hover {
+      background: #e4cfa2;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        margin: 35px auto;
+      }
+
+      h1 {
+        font-size: 31px;
+      }
+
+      .goal-card {
+        padding: 17px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="navbar">
+  <img src="/images/boilerfit-icon.png"
+       alt="BoilerFit logo">
+
+  <div class="brand">
+    Boiler<span class="gold">Fit</span>
+  </div>
+</header>
+
+<main class="container">
+
+  <div class="step">STEP 2 OF 5</div>
+
+  <div class="progress">
+    <div class="progress-fill"></div>
+  </div>
+
+  <h1>What's your main goal?</h1>
+
+  <p class="subtitle">
+    Choose one primary fitness goal.
+    We'll personalize your workout routine around it.
+  </p>
+
+  <form th:action="@{/fitness-goals}" method="post">
+
+    <div class="goal-options">
+
+      <!-- BUILD MUSCLE -->
+      <label class="goal-card">
+        <input type="radio"
+               name="goal"
+               value="MUSCLE"
+               th:checked="${savedGoal == 'MUSCLE'}"
+               required>
+
+        <div class="goal-icon">💪</div>
+
+        <div class="goal-info">
+          <strong>Build Muscle</strong>
+          <span>Increase muscle size and mass.</span>
+        </div>
+
+        <div class="circle"></div>
+      </label>
+
+      <!-- LOSE BODY FAT -->
+      <label class="goal-card">
+        <input type="radio"
+               name="goal"
+               value="FAT_LOSS"
+               th:checked="${savedGoal == 'FAT_LOSS'}">
+
+        <div class="goal-icon">🔥</div>
+
+        <div class="goal-info">
+          <strong>Lose Body Fat</strong>
+          <span>
+                        Improve body composition and maintain muscle.
+                    </span>
+        </div>
+
+        <div class="circle"></div>
+      </label>
+
+      <!-- GET STRONGER -->
+      <label class="goal-card">
+        <input type="radio"
+               name="goal"
+               value="STRENGTH"
+               th:checked="${savedGoal == 'STRENGTH'}">
+
+        <div class="goal-icon">🏋️</div>
+
+        <div class="goal-info">
+          <strong>Get Stronger</strong>
+          <span>
+                        Increase strength and lifting performance.
+                    </span>
+        </div>
+
+        <div class="circle"></div>
+      </label>
+
+      <!-- BUILD ENDURANCE -->
+      <label class="goal-card">
+        <input type="radio"
+               name="goal"
+               value="ENDURANCE"
+               th:checked="${savedGoal == 'ENDURANCE'}">
+
+        <div class="goal-icon">🏃</div>
+
+        <div class="goal-info">
+          <strong>Build Endurance</strong>
+          <span>
+                        Improve stamina and cardiovascular fitness.
+                    </span>
+        </div>
+
+        <div class="circle"></div>
+      </label>
+
+      <!-- GENERAL FITNESS -->
+      <label class="goal-card">
+        <input type="radio"
+               name="goal"
+               value="GENERAL"
+               th:checked="${savedGoal == 'GENERAL'}">
+
+        <div class="goal-icon">❤️</div>
+
+        <div class="goal-info">
+          <strong>General Fitness</strong>
+          <span>
+                        Stay active, balanced, and healthy.
+                    </span>
+        </div>
+
+        <div class="circle"></div>
+      </label>
+
+    </div>
+
+    <div class="buttons">
+
+      <a href="/student-profile"
+         class="back-btn">
+        Back
+      </a>
+
+      <button type="submit"
+              class="continue-btn">
+        Continue &rarr;
+      </button>
+
+    </div>
+
+  </form>
+
+</main>
+
+</body>
+</html>
